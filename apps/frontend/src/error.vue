@@ -73,15 +73,10 @@
 					<ul v-if="errorMessages.list_items" class="error-box__list">
 						<li v-for="item in errorMessages.list_items" :key="item">
 							<IntlFormatted :message-id="item">
-								<template #status-link="{ children }">
-									<a href="https://status.modrinth.com" target="_blank" rel="noopener">
+								<template #support-link="{ children }">
+									<nuxt-link :to="`/support`" target="_blank" rel="noopener">
 										<component :is="() => normalizeChildren(children)" />
-									</a>
-								</template>
-								<template #discord-link="{ children }">
-									<a href="https://discord.modrinth.com" target="_blank" rel="noopener">
-										<component :is="() => normalizeChildren(children)" />
-									</a>
+									</nuxt-link>
 								</template>
 								<template #tou-link="{ children }">
 									<nuxt-link :to="`/legal/terms`" target="_blank" rel="noopener">
@@ -246,13 +241,9 @@ const messages = {
 		}),
 		list_items: [
 			defineMessage({
-				id: 'error.generic.default.list_item.1',
-				defaultMessage: 'Check if Modsynth is down on our <status-link>Status page</status-link>.',
-			}),
-			defineMessage({
-				id: 'error.generic.default.list_item.2',
+				id: 'error.generic.default.list_item.support',
 				defaultMessage:
-					'If this keeps happening, you may want to let the Modsynth Team know by joining our <discord-link>Discord server</discord-link>.',
+					'If this keeps happening, see our <support-link>support page</support-link>.',
 			}),
 		],
 	},
