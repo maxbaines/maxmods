@@ -5,10 +5,11 @@
 		<div class="mx-auto text-center text-2xl font-semibold text-contrast">
 			{{ formatMessage(messages.signUpWithTitle) }}
 		</div>
-		<section class="flex flex-col gap-2.5">
+		<form class="flex flex-col gap-2.5" @submit.prevent="submit">
 			<label for="email" hidden>{{ formatMessage(commonMessages.emailLabel) }}</label>
 			<Input
 				id="email"
+				name="email"
 				v-model="emailModel"
 				:icon="MailIcon"
 				type="email"
@@ -20,6 +21,7 @@
 			<label for="password" hidden>{{ formatMessage(commonMessages.passwordLabel) }}</label>
 			<Input
 				id="password"
+				name="password"
 				v-model="passwordModel"
 				:icon="KeyIcon"
 				type="password"
@@ -31,9 +33,9 @@
 			<Button
 				type="colored"
 				color="brand"
+				native-type="submit"
 				class="!w-full"
 				:disabled="!emailModel || !passwordModel"
-				@click="onContinueWithEmail()"
 			>
 				{{ formatMessage(messages.continueWithEmail) }} <RightArrowIcon />
 			</Button>
@@ -65,7 +67,7 @@
 					{{ formatMessage(commonMessages.signInButton) }}
 				</NuxtLink>
 			</div>
-		</section>
+		</form>
 	</div>
 </template>
 
@@ -94,6 +96,11 @@ const {
 const emailModel = defineModel<string>('email', { default: '' })
 const passwordModel = defineModel<string>('password', { default: '' })
 const { formatMessage } = useVIntl()
+
+function submit() {
+	if (!emailModel.value || !passwordModel.value) return
+	onContinueWithEmail()
+}
 
 const messages = defineMessages({
 	signUpWithTitle: {

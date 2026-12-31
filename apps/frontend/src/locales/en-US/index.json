@@ -777,7 +777,7 @@
     "message": "You do not meet the age requirement to create an account at Modsynth."
   },
   "auth.create-account.date-of-birth.placeholder": {
-    "message": "Select your date of birth"
+    "message": "Date of birth (YYYY-MM-DD)"
   },
   "auth.create-account.date-of-birth.required.text": {
     "message": "Please enter your date of birth before continuing."
