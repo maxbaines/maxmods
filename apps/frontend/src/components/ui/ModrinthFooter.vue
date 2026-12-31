@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-	BlueskyIcon,
-	DiscordIcon,
-	MastodonIcon,
-	RedditIcon,
-	ToggleRightIcon,
-	TwitterIcon,
-	YouTubeIcon,
-} from '@modrinth/assets'
+import { ToggleRightIcon } from '@modrinth/assets'
 import { Button, ButtonLink } from '@modrinth/ui'
 import {
 	AutoLink,
@@ -67,45 +59,6 @@ const messages = defineMessages({
 	},
 })
 
-const socialLinks: {
-	label: MessageDescriptor
-	href: string
-	icon: Component
-	rel?: string
-}[] = [
-	{
-		label: defineMessage({ id: 'layout.footer.social.discord', defaultMessage: 'Discord' }),
-		href: 'https://discord.modrinth.com',
-		icon: DiscordIcon,
-	},
-	{
-		label: defineMessage({ id: 'layout.footer.social.bluesky', defaultMessage: 'Bluesky' }),
-		href: 'https://bsky.app/profile/modrinth.com',
-		icon: BlueskyIcon,
-	},
-	{
-		label: defineMessage({ id: 'layout.footer.social.mastodon', defaultMessage: 'Mastodon' }),
-		href: 'https://floss.social/@modrinth',
-		icon: MastodonIcon,
-		rel: 'me',
-	},
-	{
-		label: defineMessage({ id: 'layout.footer.social.x', defaultMessage: 'X' }),
-		href: 'https://x.com/modrinth',
-		icon: TwitterIcon,
-	},
-	{
-		label: defineMessage({ id: 'layout.footer.social.youtube', defaultMessage: 'YouTube' }),
-		href: 'https://www.youtube.com/@modrinth',
-		icon: YouTubeIcon,
-	},
-	{
-		label: defineMessage({ id: 'layout.footer.social.reddit', defaultMessage: 'Reddit' }),
-		href: 'https://www.reddit.com/r/Modrinth',
-		icon: RedditIcon,
-	},
-]
-
 const footerLinks: {
 	label: MessageDescriptor
 	links: {
@@ -123,14 +76,6 @@ const footerLinks: {
 			{
 				href: '/news/changelog',
 				label: defineMessage({ id: 'layout.footer.about.changelog', defaultMessage: 'Changelog' }),
-			},
-			{
-				href: 'https://status.modrinth.com',
-				label: defineMessage({ id: 'layout.footer.about.status', defaultMessage: 'Status' }),
-			},
-			{
-				href: 'https://careers.modrinth.com',
-				label: defineMessage({ id: 'layout.footer.about.careers', defaultMessage: 'Careers' }),
 			},
 			{
 				href: '/legal/cmp-info',
@@ -169,20 +114,6 @@ const footerLinks: {
 				label: defineMessage({
 					id: 'layout.footer.resources.help-center',
 					defaultMessage: 'Help Center',
-				}),
-			},
-			{
-				href: 'https://translate.modrinth.com',
-				label: defineMessage({
-					id: 'layout.footer.resources.translate',
-					defaultMessage: 'Translate',
-				}),
-			},
-			{
-				href: 'https://github.com/modrinth/code/issues',
-				label: defineMessage({
-					id: 'layout.footer.resources.report-issues',
-					defaultMessage: 'Report issues',
 				}),
 			},
 			{
@@ -295,20 +226,6 @@ function developerModeIncrement() {
 							<ToggleRightIcon />
 						</ButtonLink>
 					</div>
-					<div class="flex flex-wrap justify-center gap-px sm:-mx-2">
-						<ButtonLink
-							v-for="(social, index) in socialLinks"
-							:key="`footer-social-${index}`"
-							v-tooltip="formatMessage(social.label)"
-							type="quiet"
-							:href="social.href"
-							target="_blank"
-							:rel="`noopener${social.rel ? ` ${social.rel}` : ''}`"
-							class="!w-9 !rounded-full !px-0"
-						>
-							<component :is="social.icon" class="h-5 w-5" />
-						</ButtonLink>
-					</div>
 					<div class="mt-auto flex flex-wrap justify-center gap-3 md:flex-col">
 						<p class="m-0">
 							<IntlFormatted :message-id="messages.openSource">
@@ -324,7 +241,7 @@ function developerModeIncrement() {
 								</template>
 							</IntlFormatted>
 						</p>
-						<p class="m-0">© {{ state.buildYear ?? '2025' }} Rinth, Inc.</p>
+						<p class="m-0">© {{ state.buildYear ?? '2025' }} Modsynth</p>
 					</div>
 				</div>
 				<div class="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:contents">
