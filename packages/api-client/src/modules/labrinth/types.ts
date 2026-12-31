@@ -1176,6 +1176,7 @@ export namespace Labrinth {
 				| 'too-many-tags-server'
 				| 'select-environment'
 				| 'upload-version'
+				| 'ai-disclosure-required'
 				| 'check-disclosures'
 				| 'disclosures-special-formatting'
 				| 'moderator-feedback'

@@ -1774,10 +1774,25 @@ const reviewSubmissionLoading = computed(
 		projectLinksNetworkValidationLoading.value ||
 		reviewSubmissionPending.value,
 )
+// Modsynth only hosts AI-generated projects, so the AI content disclosure is required before a
+// project can be submitted for review. Skipped while disclosures have not loaded.
+const aiDisclosureNags = computed(() => {
+	const disclosures = disclosuresResponse.value?.disclosures
+	if (!disclosures) return []
+	const hasAiDisclosure = getActiveDisclosures(disclosures).some(
+		(disclosure) => disclosure.type === 'ai_content',
+	)
+	return hasAiDisclosure
+		? []
+		: [{ kind: 'ai_disclosure_required', severity: 'required', details: {} }]
+})
 const projectValidation = computed(() => {
 	const validation = projectValidationResponse.value
 	if (!validation || backendValidationError.value || linkValidation.isError.value) return null
-	return { ...validation, nags: [...validation.nags, ...linkValidation.nags.value] }
+	const extraNags = aiDisclosureNags.value.filter(
+		(extra) => !validation.nags.some((nag) => nag.kind === extra.kind),
+	)
+	return { ...validation, nags: [...validation.nags, ...extraNags, ...linkValidation.nags.value] }
 })
 
 async function refreshProjectValidation() {

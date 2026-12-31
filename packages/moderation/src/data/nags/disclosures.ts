@@ -3,6 +3,15 @@ import { defineMessages } from '@modrinth/ui'
 import type { NagDefinitions } from './types.ts'
 
 const messages = defineMessages({
+	aiRequiredTitle: {
+		id: 'nags.ai-disclosure-required.title',
+		defaultMessage: 'Mark as AI-generated',
+	},
+	aiRequired: {
+		id: 'nags.ai-disclosure-required.description',
+		defaultMessage:
+			'Modsynth only accepts AI-generated projects. Turn on the "Contains AI-generated content" disclosure before submitting for review.',
+	},
 	checkTitle: { id: 'nags.check-disclosures.title', defaultMessage: 'Review disclosures' },
 	check: {
 		id: 'nags.check-disclosures.description',
@@ -21,6 +30,11 @@ const messages = defineMessages({
 })
 
 export const disclosureNags = {
+	'ai-disclosure-required': {
+		title: messages.aiRequiredTitle,
+		description: messages.aiRequired,
+		destination: 'disclosures',
+	},
 	'check-disclosures': {
 		title: messages.checkTitle,
 		description: messages.check,

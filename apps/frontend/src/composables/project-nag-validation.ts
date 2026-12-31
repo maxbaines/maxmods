@@ -86,7 +86,7 @@ export const projectNagFields = {
 	versions: ['upload-version'],
 	'version-environment': ['select-environment'],
 	'disclosure-text': ['disclosures-special-formatting'],
-	disclosures: ['check-disclosures'],
+	disclosures: ['ai-disclosure-required', 'check-disclosures'],
 	moderation: ['moderator-feedback'],
 } as const satisfies Record<
 	ProjectSettingsField,

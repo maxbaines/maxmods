@@ -41,6 +41,12 @@
   "nags.adjacent-headers.title": {
     "defaultMessage": "Remove adjacent headers"
   },
+  "nags.ai-disclosure-required.description": {
+    "defaultMessage": "Modsynth only accepts AI-generated projects. Turn on the \"Contains AI-generated content\" disclosure before submitting for review."
+  },
+  "nags.ai-disclosure-required.title": {
+    "defaultMessage": "Mark as AI-generated"
+  },
   "nags.all-languages.description": {
     "defaultMessage": "You've selected all available language options. Please list only the languages your server actively supports."
   },
