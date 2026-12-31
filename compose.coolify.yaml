@@ -106,7 +106,7 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    mem_limit: 384m
+    mem_limit: 768m
     command: [redis-server, --appendonly, 'yes', --maxmemory, 256mb, --maxmemory-policy, noeviction]
     volumes:
       - redis-data:/data
