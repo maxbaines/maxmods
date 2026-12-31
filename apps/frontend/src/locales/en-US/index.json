@@ -2577,7 +2577,7 @@
     "message": "Data and Statistics"
   },
   "landing.creator.feature.discovery.description": {
-    "message": "Get your project discovered by thousands of users through search, our home page, Discord server, and more ways to come in the future!"
+    "message": "Get your project discovered through search, our home page, and more ways to come in the future!"
   },
   "landing.creator.feature.discovery.title": {
     "message": "Discovery"
@@ -2670,7 +2670,7 @@
     "message": "Version {version} has been released for {gameVersion}"
   },
   "landing.section.for-creators.description": {
-    "message": "Give an online home to your creations and reach a massive audience of dedicated players."
+    "message": "Give an online home to your creations and share them with other players."
   },
   "landing.section.for-creators.label": {
     "message": "For Creators"
@@ -2686,6 +2686,9 @@
   },
   "landing.section.for-players.tagline": {
     "message": "Discover over {count, number} creations"
+  },
+  "landing.section.for-players.tagline.no-count": {
+    "message": "Discover community creations"
   },
   "landing.subheading": {
     "message": "Discover, play, and share Minecraft content through our open-source platform built for the community."

@@ -66,7 +66,13 @@
 				<div class="section-header">
 					<div class="section-label green">{{ formatMessage(messages.forPlayersLabel) }}</div>
 					<h2 class="section-tagline">
-						{{ formatMessage(messages.discoverCreationsTagline, { count: PROJECT_COUNT }) }}
+						{{
+							roundedProjectCount
+								? formatMessage(messages.discoverCreationsCountTagline, {
+										count: roundedProjectCount,
+									})
+								: formatMessage(messages.discoverCreationsTagline)
+						}}
 					</h2>
 					<p class="section-description">
 						{{ formatMessage(messages.playersDescription) }}
@@ -412,7 +418,7 @@ import {
 	useRelativeTime,
 	useVIntl,
 } from '@modrinth/ui'
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import LatestNewsRow from '~/components/ui/news/LatestNewsRow.vue'
 import { homePageNotifs, homePageProjects, homePageSearch } from '~/generated/state.json'
@@ -426,7 +432,27 @@ const searchQuery = ref('')
 const sortType = ref('relevance')
 const sortOptions = ['relevance', 'downloads', 'follows', 'updated', 'newest']
 
-const PROJECT_COUNT = 100000
+// Real number of listed projects: the build-time figure first, refreshed in the browser.
+const projectCount = ref(homePageSearch?.total_hits ?? 0)
+
+// Largest power of ten the count is strictly over (11 -> 10, 100 -> 10, 101 -> 100).
+// Zero when there are 10 or fewer projects, so the tagline falls back to plain wording.
+const roundedProjectCount = computed(() => {
+	const count = projectCount.value
+	if (!Number.isFinite(count) || count <= 10) return 0
+	let rounded = 10
+	while (rounded * 10 < count) rounded *= 10
+	return rounded
+})
+
+onMounted(async () => {
+	try {
+		const res = await labrinth.projects_v2.search({ limit: 1, query: '', index: 'relevance' })
+		if (typeof res?.total_hits === 'number') projectCount.value = res.total_hits
+	} catch {
+		// Keep the build-time figure.
+	}
+})
 
 const auth = await useAuth()
 
@@ -501,8 +527,12 @@ const messages = defineMessages({
 		id: 'landing.section.for-creators.label',
 		defaultMessage: 'For Creators',
 	},
-	discoverCreationsTagline: {
+	discoverCreationsCountTagline: {
 		id: 'landing.section.for-players.tagline',
+		defaultMessage: 'Discover over {count, number} creations',
+	},
+	discoverCreationsTagline: {
+		id: 'landing.section.for-players.tagline.no-count',
 		defaultMessage: 'Discover community creations',
 	},
 	shareContentTagline: {
@@ -516,8 +546,7 @@ const messages = defineMessages({
 	},
 	creatorsDescription: {
 		id: 'landing.section.for-creators.description',
-		defaultMessage:
-			'Give an online home to your creations and reach a massive audience of dedicated players.',
+		defaultMessage: 'Give an online home to your creations and share them with other players.',
 	},
 	findWhatYouWantHeading: {
 		id: 'landing.feature.search.heading',
@@ -572,7 +601,7 @@ const creatorFeatureMessages = defineMessages({
 	discoveryDescription: {
 		id: 'landing.creator.feature.discovery.description',
 		defaultMessage:
-			'Get your project discovered by thousands of users through search, our home page, Discord server, and more ways to come in the future!',
+			'Get your project discovered through search, our home page, and more ways to come in the future!',
 	},
 	teamManagementTitle: {
 		id: 'landing.creator.feature.team-management.title',
