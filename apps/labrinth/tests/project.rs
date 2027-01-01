@@ -1417,6 +1417,81 @@ async fn test_edit_invalid_disclosures_in_review_rolls_back() {
 }
 
 #[actix_rt::test]
+async fn test_edit_requires_ai_content_disclosure() {
+    with_test_environment(
+        None,
+        |test_env: TestEnvironment<ApiV3>| async move {
+            let api = &test_env.api;
+            let project_slug = &test_env.dummy.project_alpha.project_slug;
+            let disclosures_uri =
+                format!("/v3/project/{project_slug}/disclosures");
+
+            // Moderators bypass validation, so an admin can take the fixture's
+            // AI content disclosure away.
+            let request = test::TestRequest::patch()
+                .uri(&disclosures_uri)
+                .append_pat(ADMIN_USER_PAT)
+                .set_json(json!({ "set": [], "remove": ["ai_content"] }))
+                .to_request();
+            let response = api.call(request).await;
+            assert_status!(&response, StatusCode::OK);
+
+            // Edits are validated while a project is in review.
+            let response = api
+                .edit_project(
+                    project_slug,
+                    json!({ "status": "processing" }),
+                    ADMIN_USER_PAT,
+                )
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+
+            // Without the disclosure, the owner's edit is rejected.
+            let response = api
+                .edit_project(
+                    project_slug,
+                    json!({ "name": "Renamed without disclosure" }),
+                    USER_USER_PAT,
+                )
+                .await;
+            assert_status!(&response, StatusCode::BAD_REQUEST);
+            let body: serde_json::Value = test::read_body_json(response).await;
+            assert!(
+                body["details"]["nags"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|nag| nag["kind"] == "ai_disclosure_required"
+                        && nag["severity"] == "required"),
+                "unexpected response body: {body}"
+            );
+
+            // The owner can add the disclosure, after which edits work again.
+            let request = test::TestRequest::patch()
+                .uri(&disclosures_uri)
+                .append_pat(USER_USER_PAT)
+                .set_json(json!({
+                    "set": [{ "type": "ai_content", "uses": ["code"] }],
+                    "remove": [],
+                }))
+                .to_request();
+            let response = api.call(request).await;
+            assert_status!(&response, StatusCode::OK);
+
+            let response = api
+                .edit_project(
+                    project_slug,
+                    json!({ "name": "Renamed with disclosure" }),
+                    USER_USER_PAT,
+                )
+                .await;
+            assert_status!(&response, StatusCode::NO_CONTENT);
+        },
+    )
+    .await;
+}
+
+#[actix_rt::test]
 pub async fn test_patch_v3() {
     // Hits V3-specific patchable fields
     with_test_environment(

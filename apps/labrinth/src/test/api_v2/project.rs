@@ -95,6 +95,8 @@ impl ApiProject for ApiV2 {
         let resp = self.create_project(creation_data, pat).await;
         assert_status!(&resp, StatusCode::OK);
 
+        crate::test::dummy_data::add_ai_content_disclosure(self, &slug).await;
+
         // Approve as admin so fixture setup is not affected by moderation-lock contention.
         let req = TestRequest::patch()
             .uri(&format!("/v2/project/{slug}"))

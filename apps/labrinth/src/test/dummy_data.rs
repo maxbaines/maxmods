@@ -7,7 +7,11 @@ use crate::models::{
     projects::{Project, Version},
 };
 use crate::test::asserts::assert_status;
-use crate::test::{api_common::Api, api_v3, database::USER_USER_PAT};
+use crate::test::{
+    api_common::Api,
+    api_v3,
+    database::{ADMIN_USER_PAT, USER_USER_PAT},
+};
 use actix_http::StatusCode;
 use actix_web::test::{self, TestRequest};
 use serde_json::json;
@@ -21,7 +25,7 @@ use super::{
 
 use super::{database::USER_USER_ID, get_json_val_str};
 
-pub const DUMMY_DATA_UPDATE: i64 = 10;
+pub const DUMMY_DATA_UPDATE: i64 = 11;
 
 pub const DUMMY_CATEGORIES: &[&str] = &[
     "combat",
@@ -410,6 +414,22 @@ pub async fn add_project_alpha(api: &ApiV3) -> (Project, Version) {
     (alpha_project, alpha_version)
 }
 
+/// Marks a fixture project as AI-generated. Project validation requires the
+/// AI content disclosure, so fixtures without it cannot be edited by their
+/// owners.
+pub async fn add_ai_content_disclosure<A: Api>(api: &A, project_slug: &str) {
+    let req = TestRequest::patch()
+        .uri(&format!("/v3/project/{project_slug}/disclosures"))
+        .append_pat(ADMIN_USER_PAT)
+        .set_json(json!({
+            "set": [{ "type": "ai_content", "uses": ["code"] }],
+            "remove": [],
+        }))
+        .to_request();
+    let resp = api.call(req).await;
+    assert_status!(&resp, StatusCode::OK);
+}
+
 pub async fn add_project_beta(api: &ApiV3) -> (Project, Version) {
     // Adds dummy data to the database with sqlx (projects, versions, threads)
     // Generate test project data.
@@ -431,6 +451,7 @@ pub async fn add_project_beta(api: &ApiV3) -> (Project, Version) {
         Some(modify_json),
     );
     api.create_project(creation_data, USER_USER_PAT).await;
+    add_ai_content_disclosure(api, "beta").await;
 
     get_project_beta(api).await
 }

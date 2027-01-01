@@ -111,6 +111,7 @@ pub enum ProjectNagKind {
     SelectEnvironment,
 
     // Disclosures
+    AiDisclosureRequired,
     CheckDisclosures,
     DisclosuresSpecialFormatting,
 
